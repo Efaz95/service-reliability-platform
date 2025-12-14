@@ -1,0 +1,30 @@
+# Private docs 
+docs/BUILD_LOG.md
+docs/INTERVIEW_NOTES.md
+
+# Environment
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Delta Lake local storage
+storage/bronze/*
+storage/silver/*
+!storage/bronze/.gitkeep
+!storage/silver/.gitkeep
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+
+# Spark
+spark-warehouse/
+*.log
+checkpoints/
