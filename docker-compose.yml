@@ -70,6 +70,7 @@ services:
     depends_on:
       - spark-bronze
     environment:
+      PYTHONPATH: /app
       HOME: /home/spark
       BRONZE_PATH: /data/bronze/service_events
       SILVER_PATH: /data/silver/service_metrics
