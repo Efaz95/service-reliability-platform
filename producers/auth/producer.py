@@ -57,7 +57,7 @@ class AuthProducer(BaseProducer):
 
 def main():
     region = os.getenv("REGION", "us-east-1")
-    topic = os.getenv("KAFKA_TOPIC", "auth.events")
+    topic = os.getenv("KAFKA_TOPIC_EVENTS", "service-events")
 
     tuning = ProducerTuning(
         rate_per_sec=float(os.getenv("RATE_PER_SEC", "20")),

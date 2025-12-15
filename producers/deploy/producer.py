@@ -12,7 +12,7 @@ TARGET_SERVICES = ["api-gateway", "auth", "payments", "search"]
 
 def main():
     region = os.getenv("REGION", "us-east-1")
-    topic = os.getenv("KAFKA_TOPIC", "deploy.events")
+    topic = os.getenv("KAFKA_TOPIC_DEPLOYS", "deploy-events")
     interval_sec = int(os.getenv("DEPLOY_INTERVAL_SEC", "300"))  # default: 5 minutes
 
     publisher = KafkaEventPublisher()

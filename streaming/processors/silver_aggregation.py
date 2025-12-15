@@ -1,3 +1,6 @@
+import os
+import time
+
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import (
     col, window, count, sum as spark_sum, avg, expr
@@ -10,6 +13,24 @@ from processors.config import (
     SILVER_CHECKPOINT,
     WATERMARK_DELAY, WINDOW_DURATION, SLIDE_DURATION, TRIGGER_INTERVAL
 )
+
+
+def wait_for_bronze(bronze_path: str, timeout_seconds: int = 120, poll_interval: int = 2) -> None:
+    """
+    Ensure the Bronze Delta table exists before starting Silver.
+    This prevents startup crashes on a clean boot when Bronze hasn't written yet.
+    """
+    delta_log_path = os.path.join(bronze_path, "_delta_log")
+    start = time.time()
+
+    while time.time() - start < timeout_seconds:
+        if os.path.exists(delta_log_path):
+            return
+        time.sleep(poll_interval)
+
+    raise RuntimeError(
+        f"Bronze Delta table not found at {bronze_path}. Did spark-bronze start?"
+    )
 
 
 def build_spark(app_name: str) -> SparkSession:
@@ -52,6 +73,9 @@ def upsert_to_delta(batch_df, batch_id: int):
 
 def main():
     spark = build_spark("silver-aggregation")
+
+    # Wait for Bronze to create the Delta log on fresh boots
+    wait_for_bronze(BRONZE_PATH)
 
     bronze = spark.readStream.format("delta").load(BRONZE_PATH)
 

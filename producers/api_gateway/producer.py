@@ -68,7 +68,7 @@ class ApiGatewayProducer(BaseProducer):
 
 def main():
     region = os.getenv("REGION", "us-east-1")
-    topic = os.getenv("KAFKA_TOPIC", "gateway.events")
+    topic = os.getenv("KAFKA_TOPIC_EVENTS", "service-events")
 
     # Tuning defaults (match blueprint)
     tuning = ProducerTuning(
