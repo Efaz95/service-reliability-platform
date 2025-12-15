@@ -1,6 +1,7 @@
 # Private docs 
 docs/BUILD_LOG.md
 docs/INTERVIEW_NOTES.md
+docs/reliability-platform.md
 
 # Environment
 .env
