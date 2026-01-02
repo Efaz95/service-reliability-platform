@@ -15,7 +15,7 @@ from processors.config import (
 )
 
 
-def wait_for_bronze(bronze_path: str, timeout_seconds: int = 120, poll_interval: int = 2) -> None:
+def wait_for_bronze(bronze_path: str, timeout_seconds: int = 600, poll_interval: int = 5) -> None:
     """
     Ensure the Bronze Delta table exists before starting Silver.
     This prevents startup crashes on a clean boot when Bronze hasn't written yet.
@@ -44,6 +44,17 @@ def build_spark(app_name: str) -> SparkSession:
 
 
 def upsert_to_delta(batch_df, batch_id: int):
+    row_count = batch_df.count()
+    print(f"[SILVER] Batch {batch_id}: {row_count} rows to write")
+    
+    if row_count == 0:
+        print(f"[SILVER] Batch {batch_id}: empty, skipping")
+        return
+    
+    # Show sample of what we're writing
+    print(f"[SILVER] Sample window_end times:")
+    batch_df.select("window_end").distinct().orderBy(col("window_end").desc()).show(5, False)
+    
     # Create silver table if it doesn't exist yet
     if not DeltaTable.isDeltaTable(batch_df.sparkSession, SILVER_PATH):
         (

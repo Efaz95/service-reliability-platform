@@ -12,8 +12,8 @@ SILVER_PATH = os.getenv("SILVER_PATH", "/data/silver/service_metrics")
 BRONZE_CHECKPOINT = os.getenv("BRONZE_CHECKPOINT", "/data/checkpoints/bronze_service_events")
 SILVER_CHECKPOINT = os.getenv("SILVER_CHECKPOINT", "/data/checkpoints/silver_service_metrics")
 
-# Streaming behavior 
-WATERMARK_DELAY = os.getenv("WATERMARK_DELAY", "5 minutes")
-WINDOW_DURATION = os.getenv("WINDOW_DURATION", "5 minutes")
-SLIDE_DURATION = os.getenv("SLIDE_DURATION", "10 seconds")
-TRIGGER_INTERVAL = os.getenv("TRIGGER_INTERVAL", "10 seconds")
+# Streaming behavior
+WATERMARK_DELAY = os.getenv("WATERMARK_DELAY", "30 seconds")
+WINDOW_DURATION = os.getenv("WINDOW_DURATION", "2 minutes")
+SLIDE_DURATION = os.getenv("SLIDE_DURATION", "30 seconds")
+TRIGGER_INTERVAL = os.getenv("TRIGGER_INTERVAL", "30 seconds")

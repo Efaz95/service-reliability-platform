@@ -40,6 +40,7 @@ services:
     build:
       context: ./streaming
     container_name: spark-bronze
+    restart: on-failure
     depends_on:
       - kafka
     environment:
@@ -51,8 +52,8 @@ services:
       KAFKA_TOPIC_EVENTS: service-events
       BRONZE_PATH: /data/bronze/service_events
       BRONZE_CHECKPOINT: /data/checkpoints/bronze_service_events
-      WATERMARK_DELAY: "5 minutes"
-      TRIGGER_INTERVAL: "10 seconds"
+      WATERMARK_DELAY: "30 seconds"
+      TRIGGER_INTERVAL: "30 seconds"
       PYTHONPATH: /app
     volumes:
       - ./streaming:/app
@@ -67,6 +68,7 @@ services:
     build:
       context: ./streaming
     container_name: spark-silver
+    restart: on-failure
     depends_on:
       - spark-bronze
     environment:
@@ -75,10 +77,10 @@ services:
       BRONZE_PATH: /data/bronze/service_events
       SILVER_PATH: /data/silver/service_metrics
       SILVER_CHECKPOINT: /data/checkpoints/silver_service_metrics
-      WATERMARK_DELAY: "5 minutes"
-      WINDOW_DURATION: "5 minutes"
-      SLIDE_DURATION: "10 seconds"
-      TRIGGER_INTERVAL: "10 seconds"
+      WATERMARK_DELAY: "30 seconds"
+      WINDOW_DURATION: "2 minutes"
+      SLIDE_DURATION: "30 seconds"
+      TRIGGER_INTERVAL: "30 seconds"
     volumes:
       - ./streaming:/app
       - ./storage:/data
@@ -86,7 +88,6 @@ services:
       spark-submit
       --packages io.delta:delta-spark_2.12:3.2.0,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3
       /app/processors/silver_aggregation.py
-    
 
 volumes:
   kafka_data:

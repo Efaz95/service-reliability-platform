@@ -15,8 +15,12 @@ venv/
 # Delta Lake local storage
 storage/bronze/*
 storage/silver/*
+storage/gold/*
+storage/checkpoints/*
+storage/ivy_cache/*
 !storage/bronze/.gitkeep
 !storage/silver/.gitkeep
+!storage/gold/.gitkeep
 
 # IDE
 .idea/
@@ -27,5 +31,6 @@ storage/silver/*
 
 # Spark
 spark-warehouse/
-*.log
-checkpoints/
+derby.log
+metastore_db/
+*.ivy2/
