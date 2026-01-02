@@ -89,5 +89,33 @@ services:
       --packages io.delta:delta-spark_2.12:3.2.0,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3
       /app/processors/silver_aggregation.py
 
+  metrics-exporter:
+    build:
+      context: ./metrics_exporter
+    container_name: metrics-exporter
+    restart: on-failure
+    depends_on:
+      - spark-silver
+    environment:
+      SILVER_PATH: /data/silver/service_metrics
+      REFRESH_SECONDS: "15"
+      LOOKBACK_MINUTES: "180"
+      EXPORTER_PORT: "8000"
+    volumes:
+      - ./storage:/data
+    ports:
+      - "8000:8000"
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: on-failure
+    depends_on:
+      - metrics-exporter
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+
 volumes:
   kafka_data:

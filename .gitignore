@@ -2,6 +2,8 @@
 docs/BUILD_LOG.md
 docs/INTERVIEW_NOTES.md
 docs/reliability-platform.md
+docs/QUICKSTART.md
+docs/guide.md
 
 # Environment
 .env
