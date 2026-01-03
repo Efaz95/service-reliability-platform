@@ -65,9 +65,6 @@ Service events flow through Kafka and Spark to produce aggregated reliability me
 # Clone and navigate to project
 cd service-reliability-platform
 
-# Set up environment variables
-cp .env.example .env
-
 # Start all services
 docker compose up -d
 
