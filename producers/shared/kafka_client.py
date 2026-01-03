@@ -10,19 +10,13 @@ from kafka import KafkaProducer
 
 @dataclass(frozen=True)
 class KafkaConfig:
-    """
-    Shared Kafka config for all producers.
-
-    Why env vars?
-    - When we run in Docker, we configure without changing code.
-    - Same code works local + container, just different env values.
-    """
+    """Kafka producer configuration. All values configurable via environment."""
     bootstrap_servers: str = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
     client_id: str = os.getenv("KAFKA_CLIENT_ID", "reliability-producers")
-    acks: str = os.getenv("KAFKA_ACKS", "all")  # "all" is safest
+    acks: str = os.getenv("KAFKA_ACKS", "all")
     retries: int = int(os.getenv("KAFKA_RETRIES", "5"))
-    linger_ms: int = int(os.getenv("KAFKA_LINGER_MS", "5"))  # small batching
-    compression_type: Optional[str] = os.getenv("KAFKA_COMPRESSION", None)  # e.g. "gzip"
+    linger_ms: int = int(os.getenv("KAFKA_LINGER_MS", "5"))
+    compression_type: Optional[str] = os.getenv("KAFKA_COMPRESSION", None)
 
 
 class KafkaEventPublisher:
@@ -36,10 +30,7 @@ class KafkaEventPublisher:
         self._producer: Optional[KafkaProducer] = None
 
     def connect(self) -> None:
-        """
-        Create the Kafka producer connection.
-        We keep it lazy so importing this file doesn't require Kafka to be running.
-        """
+        """Create the Kafka producer connection (lazy initialization)."""
         if self._producer is not None:
             return
 
@@ -50,18 +41,12 @@ class KafkaEventPublisher:
             retries=self.config.retries,
             linger_ms=self.config.linger_ms,
             compression_type=self.config.compression_type,
-            # Convert dict -> JSON bytes
             value_serializer=lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False).encode("utf-8"),
-            # Convert topic key -> bytes (optional; we may use event_id later)
             key_serializer=lambda k: k.encode("utf-8") if isinstance(k, str) else k,
         )
 
     def publish(self, topic: str, event: Dict[str, Any], key: Optional[str] = None) -> None:
-        """
-        Publish one event.
-        This sends async; we flush immediately for simplicity/reliability in a demo project.
-        (Later we can batch for performance if we want.)
-        """
+        """Publish a single event and flush immediately."""
         if self._producer is None:
             self.connect()
 

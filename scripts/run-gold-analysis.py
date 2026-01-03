@@ -179,10 +179,7 @@ def main():
     services = [row.service for row in silver_df.select("service").distinct().collect()]
     print(f"   Services: {', '.join(services)}")
 
-    # For demo: simulate deploy events based on Silver data midpoint
-    # In production, you'd read actual deploy events from Kafka or a table
-    print("\n🚀 Simulating deploy analysis...")
-    print("   (In production, deploy events would come from Kafka)")
+    print("\n🚀 Running deploy analysis...")
 
     # Pick a time in the middle of Silver data for demo
     mid_time = time_range.earliest + (time_range.latest - time_range.earliest) / 2

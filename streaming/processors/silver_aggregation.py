@@ -51,11 +51,6 @@ def upsert_to_delta(batch_df, batch_id: int):
         print(f"[SILVER] Batch {batch_id}: empty, skipping")
         return
     
-    # Show sample of what we're writing
-    print(f"[SILVER] Sample window_end times:")
-    batch_df.select("window_end").distinct().orderBy(col("window_end").desc()).show(5, False)
-    
-    # Create silver table if it doesn't exist yet
     if not DeltaTable.isDeltaTable(batch_df.sparkSession, SILVER_PATH):
         (
             batch_df.write.format("delta")

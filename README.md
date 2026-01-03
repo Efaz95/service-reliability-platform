@@ -1,8 +1,8 @@
 # Service Reliability Platform
 
-A service reliability monitoring project built from scratch to simulate real-world microservices, streaming pipelines, and operational dashboards.
+A service reliability monitoring system built from scratch to simulate real-world microservices and operational monitoring.
 
-This project demonstrates how raw service events can be processed, aggregated, and visualized to understand system health and detect bad deploys.
+Service events flow through Kafka and Spark to produce aggregated reliability metrics, which are stored in Delta tables and visualized in Grafana to track system health and deployment impact.
 
 ![Grafana Dashboard](screenshots/grafana_dashboard-1.png)
 
@@ -14,7 +14,7 @@ This project demonstrates how raw service events can be processed, aggregated, a
 │  (Python)    │    │ (broker)│    │  (streaming) │    │  (streaming) │    │  (metrics)   │    │  (dashboards)│
 │              │    │         │    │              │    │              │    │              │    │              │
 │ api-gateway  │    │         │    │ Raw events   │    │ Windowed     │    │ :9090        │    │ :3000        │
-│ auth         │    │         │    │ deduplicated │    │ aggregations │    │              │    │ admin/admin  │
+│ auth         │    │         │    │ deduplicated │    │ aggregations │    │              │    │              │
 │ payments     │    │         │    │              │    │              │    │              │    │              │
 │ search       │    │         │    │              │    │ error_rate   │    │              │    │              │
 │ deploy       │    │         │    │              │    │ p95_latency  │    │              │    │              │
@@ -95,7 +95,7 @@ pip install -r producers/shared/requirements.txt
 
 | Service | URL | Credentials |
 |---------|-----|-------------|
-| Grafana | http://localhost:3000 | admin / admin |
+| Grafana | http://localhost:3000 | - |
 | Prometheus | http://localhost:9090 | - |
 | Metrics Exporter | http://localhost:8000/metrics | - |
 
@@ -166,8 +166,3 @@ docker compose down
 # Clean all data (optional)
 rm -rf storage/bronze storage/silver storage/gold storage/checkpoints
 ```
-
-## License
-
-MIT
-

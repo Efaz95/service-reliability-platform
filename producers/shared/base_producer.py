@@ -65,30 +65,20 @@ class BaseProducer:
         self._running = False
 
     def build_event(self) -> Event:
-        """
-        Each service must implement this.
-        It should return an Event object (our unified schema).
-        """
+        """Generate a single event. Must be implemented by subclasses."""
         raise NotImplementedError
 
     def run_forever(self) -> None:
-        """
-        Main loop. Tries to maintain rate_per_sec.
-        """
+        """Main loop. Maintains target rate_per_sec."""
         interval = 1.0 / self.tuning.rate_per_sec if self.tuning.rate_per_sec > 0 else 0.0
 
         while self._running:
             start = time.perf_counter()
 
             event_obj = self.build_event()
-
-            # Key idea: event_id is great as Kafka key later (keeps ordering per key)
             event_dict = event_obj.to_kafka_dict()
             key = event_dict.get("event_id")
 
-            # NOTE: Kafka may not be running yet. That's okay.
-            # When Kafka is not up, this will raise an exception.
-            # We'll only actually run producers after Kafka compose is up.
             self.publisher.publish(self.topic, event_dict, key=key)
 
             # Sleep to maintain target rate
@@ -107,10 +97,7 @@ def should_error(error_rate: float) -> bool:
 
 
 def simulated_latency_ms(avg_latency_ms: int, jitter_ms: int) -> int:
-    """
-    Simulate latency with some randomness.
-    This is NOT a perfect distribution; it's simple and good enough for demos.
-    """
+    """Generate latency with Gaussian jitter around the average."""
     base = max(1, avg_latency_ms)
     jitter = max(0, jitter_ms)
     return max(1, int(random.gauss(mu=base, sigma=jitter)))

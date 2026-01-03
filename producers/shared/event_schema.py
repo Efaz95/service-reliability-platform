@@ -17,10 +17,7 @@ class Event(BaseModel):
     """
     One unified event schema for ALL producers.
 
-    - Spark wants a consistent schema so one streaming job can parse everything.
-    - `event_id` helps to deduplicate (Kafka retries, producer retries).
-    - `event_time` lets Spark do windowing + watermarking correctly (event-time processing).
-    """
+    model_config = ConfigDict(extra="allow")
 
     model_config = ConfigDict(extra="allow")  # allow future fields without breaking parsing
 
@@ -41,7 +38,6 @@ class Event(BaseModel):
     latency_ms: Optional[int] = None
     error_message: Optional[str] = None
 
-    # Extra flexible context (trace_id, user_id, deploy_version, etc.)
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
     def to_kafka_dict(self) -> Dict[str, Any]:
@@ -52,7 +48,6 @@ class Event(BaseModel):
         """
         d = self.model_dump()
         d["event_id"] = str(d["event_id"])
-        # Use ISO format with Z suffix if possible
         dt: datetime = d["event_time"]
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=timezone.utc)
@@ -92,8 +87,6 @@ def build_deploy_event(
     version: str,
     metadata: Optional[Dict[str, Any]] = None,
 ) -> Event:
-    # deploy events don't naturally have endpoint/method/status/latency.
-    # We keep the unified schema, but put deploy-specific info in metadata.
     base = metadata or {}
     base.update({"target_service": target_service, "action": action, "version": version})
 
